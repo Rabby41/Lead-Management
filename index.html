@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lead Management & Analytics Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <script type="text/javascript">
+        (function() {
+            // STEP 1: EmailJS Public Key
+            emailjs.init("E3-EB_v9MeQcAWi8x"); 
+        })();
+    </script>
+    <style>
+        .table-container::-webkit-scrollbar { height: 8px; }
+        .table-container::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .modal-enter { animation: fadeIn 0.2s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans p-4 md:p-8">
+
+    <div class="max-w-7xl mx-auto space-y-8 relative">
+        
+        <header class="flex justify-between items-center border-b pb-4">
+            <div>
+                <h1 class="text-3xl font-bold text-slate-900">Lead Management System</h1>
+                <p class="text-slate-500">Student Lead Tracking & Monthly Analytics</p>
+            </div>
+        </header>
+
+        <section class="bg-blue-50 p-6 rounded-xl shadow-sm border border-blue-100">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+                <h2 class="text-xl font-bold text-blue-900">Monthly Analytics Dashboard</h2>
+                <div class="flex items-center gap-3">
+                    <label class="font-medium text-blue-800">Select Month:</label>
+                    <input type="month" id="reportMonth" class="border border-blue-300 rounded p-2 bg-white shadow-sm" onchange="generateReport()">
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div>
+                    <h3 class="font-semibold text-blue-800 mb-2 border-b border-blue-200 pb-1">Overall Agent Performance</h3>
+                    <div class="table-container overflow-x-auto border border-blue-200 rounded-lg bg-white h-64">
+                        <table class="w-full text-left text-sm whitespace-nowrap">
+                            <thead class="bg-blue-100 border-b border-blue-200 sticky top-0">
+                                <tr>
+                                    <th class="p-3 text-blue-900 font-bold">Agent Name</th>
+                                    <th class="p-3 text-blue-900 font-bold text-center">Total Leads</th>
+                                    <th class="p-3 text-blue-900 font-bold text-center">Assessments</th>
+                                    <th class="p-3 text-blue-900 font-bold text-center">Admissions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reportTableBody" class="divide-y divide-blue-50"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="font-semibold text-blue-800 mb-2 border-b border-blue-200 pb-1">Country-wise Assessment Analysis</h3>
+                    <div class="table-container overflow-x-auto border border-blue-200 rounded-lg bg-white h-64">
+                        <table class="w-full text-left text-sm whitespace-nowrap">
+                            <thead class="bg-blue-100 border-b border-blue-200 sticky top-0">
+                                <tr>
+                                    <th class="p-3 text-blue-900 font-bold">Country / Location</th>
+                                    <th class="p-3 text-blue-900 font-bold text-center">Total Leads</th>
+                                    <th class="p-3 text-blue-900 font-bold text-center">Total Assessments</th>
+                                </tr>
+                            </thead>
+                            <tbody id="locationReportBody" class="divide-y divide-blue-50"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+            <h2 class="text-xl font-semibold mb-4 border-b pb-2" id="formTitle">Enter New Lead</h2>
+            <form id="leadForm" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                <input type="hidden" id="leadId">
+                
+                <div class="col-span-1 md:col-span-3 lg:col-span-4 grid grid-cols-1 md:grid-cols-4 gap-4 bg-slate-50 p-4 rounded-lg border border-slate-100">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Date <span class="text-red-500">*</span></label>
+                        <input type="date" id="entryDate" required class="w-full border rounded p-2 focus:ring-2 focus:ring-blue-500 outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Agent Name <span class="text-red-500">*</span></label>
+                        <select id="agentName" required class="w-full border rounded p-2 bg-white focus:ring-2 focus:ring-blue-500 outline-none transition">
+                            <option value="">Select Agent...</option>
+                            <option value="Agent 1">Agent 1</option>
+                            <option value="Agent 2">Agent 2</option>
+                            <option value="Agent 3">Agent 3</option>
+                            <option value="Agent 4">Agent 4</option>
+                            <option value="Agent 5">Agent 5</option>
+                            <option value="Agent 6">Agent 6</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Name of Student <span class="text-red-500">*</span></label>
+                        <input type="text" id="studentName" required class="w-full border rounded p-2 focus:ring-2 focus:ring-blue-500 outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Contact Number <span class="text-red-500">*</span></label>
+                        <input type="tel" id="contactNumber" required class="w-full border rounded p-2 focus:ring-2 focus:ring-blue-500 outline-none transition">
+                    </div>
+                </div>
+
+                <div><label class="block text-sm font-medium mb-1">Country / Location</label><input type="text" id="location" class="w-full border rounded p-2 focus:ring-2 focus:ring-blue-500" placeholder="e.g. UAE, Saudi"></div>
+                <div><label class="block text-sm font-medium mb-1">Time Zone</label><input type="text" id="timeZone" class="w-full border rounded p-2 focus:ring-2 focus:ring-blue-500" placeholder="e.g. GMT+6"></div>
+                <div><label class="block text-sm font-medium mb-1">Age</label><input type="number" id="age" class="w-full border rounded p-2 focus:ring-2 focus:ring-blue-500"></div>
+                <div><label class="block text-sm font-medium mb-1">Class</label><input type="text" id="classLevel" class="w-full border rounded p-2 focus:ring-2 focus:ring-blue-500"></div>
+
+                <div><label class="block text-sm font-medium mb-1">School</label><input type="text" id="school" class="w-full border rounded p-2 focus:ring-2 focus:ring-blue-500"></div>
+                <div><label class="block text-sm font-medium mb-1">Interest</label><input type="text" id="interest" class="w-full border rounded p-2 focus:ring-2 focus:ring-blue-500"></div>
+                <div><label class="block text-sm font-medium mb-1">Course</label><input type="text" id="course" class="w-full border rounded p-2 focus:ring-2 focus:ring-blue-500"></div>
+                <div><label class="block text-sm font-medium mb-1">Assessment Number</label><input type="number" id="assessmentNo" class="w-full border rounded p-2 focus:ring-2 focus:ring-blue-500"></div>
+
+                <div><label class="block text-sm font-medium mb-1">Admission Number</label><input type="number" id="admissionNo" class="w-full border rounded p-2 focus:ring-2 focus:ring-blue-500"></div>
+                <div class="col-span-1 md:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div><label class="block text-sm font-medium mb-1">Action Taken 1</label><textarea id="action1" class="w-full border rounded p-2 focus:ring-2 focus:ring-blue-500" rows="1"></textarea></div>
+                    <div><label class="block text-sm font-medium mb-1">Action Taken 2</label><textarea id="action2" class="w-full border rounded p-2 focus:ring-2 focus:ring-blue-500" rows="1"></textarea></div>
+                    <div><label class="block text-sm font-medium mb-1">Action Taken 3</label><textarea id="action3" class="w-full border rounded p-2 focus:ring-2 focus:ring-blue-500" rows="1"></textarea></div>
+                </div>
+
+                <div class="col-span-1 md:col-span-3 lg:col-span-4 flex justify-end gap-3 mt-2">
+                    <button type="button" onclick="resetForm()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 rounded font-medium transition">Clear Form</button>
+                    <button type="submit" id="saveButton" class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded font-medium shadow-md">Save Lead</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-4 gap-4">
+                <h2 class="text-xl font-semibold whitespace-nowrap">Lead Database</h2>
+                <div class="flex flex-wrap items-center gap-3 w-full justify-end">
+                    <div class="flex items-center gap-2 bg-slate-50 p-1.5 rounded border border-slate-200">
+                        <span class="text-sm font-medium text-slate-500 pl-2">Filter:</span>
+                        <input type="date" id="filterDate" onchange="renderTable()" class="border rounded p-1.5 bg-white text-sm focus:ring-2 focus:ring-blue-500 cursor-pointer">
+                        <select id="filterAgent" onchange="renderTable()" class="border rounded p-1.5 bg-white text-sm focus:ring-2 focus:ring-blue-500 cursor-pointer">
+                            <option value="All">All Agents</option>
+                            <option value="Agent 1">Agent 1</option>
+                            <option value="Agent 2">Agent 2</option>
+                            <option value="Agent 3">Agent 3</option>
+                            <option value="Agent 4">Agent 4</option>
+                            <option value="Agent 5">Agent 5</option>
+                            <option value="Agent 6">Agent 6</option>
+                        </select>
+                        <button onclick="clearFilters()" class="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded text-sm font-medium">Clear</button>
+                    </div>
+                    <button onclick="exportToCSV()" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded font-medium shadow-md">Export to CSV</button>
+                </div>
+            </div>
+
+            <div class="table-container overflow-x-auto border rounded-lg max-h-[500px]">
+                <table class="w-full text-left text-sm whitespace-nowrap">
+                    <thead class="bg-slate-100 border-b sticky top-0 z-10 shadow-sm">
+                        <tr>
+                            <th class="p-3">Date</th>
+                            <th class="p-3">Agent</th>
+                            <th class="p-3">Student Name</th>
+                            <th class="p-3">Contact</th>
+                            <th class="p-3">Country / Location</th>
+                            <th class="p-3 text-center">Assessments</th>
+                            <th class="p-3 text-center">Admission No</th>
+                            <th class="p-3 text-center">Manage</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leadTableBody" class="divide-y"></tbody>
+                </table>
+            </div>
+        </section>
+
+    </div>
+
+    <div id="assessmentModal" class="fixed inset-0 bg-slate-900/60 hidden justify-center items-center z-50 p-4 backdrop-blur-sm">
+        <div class="bg-white p-6 rounded-2xl w-full max-w-2xl shadow-2xl modal-enter max-h-[95vh] overflow-y-auto border border-slate-200 relative">
+            
+            <div id="emailLoading" class="absolute inset-0 bg-white/80 backdrop-blur-sm hidden justify-center items-center z-50 rounded-2xl">
+                <div class="flex flex-col items-center">
+                    <svg class="animate-spin h-10 w-10 text-indigo-600 mb-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                    <p class="text-indigo-800 font-semibold">Sending email to Coordinator...</p>
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center mb-6 border-b pb-3">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800">Assessment Form</h2>
+                    <p class="text-sm text-slate-500">Schedule or update assessment details</p>
+                </div>
+                <button onclick="closeAssessmentModal()" class="text-slate-400 hover:text-red-500 bg-slate-100 hover:bg-red-50 rounded-full h-8 w-8 flex items-center justify-center transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
+                </button>
+            </div>
+
+            <form id="assessmentDetailsForm" class="space-y-5">
+                <input type="hidden" id="assessLeadId">
+                <input type="hidden" id="assessAgentName"> 
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Name of Student</label>
+                            <input type="text" id="assessStudent" readonly class="w-full border border-slate-200 rounded-lg p-2.5 bg-slate-100 text-slate-600 font-medium cursor-not-allowed">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Student Age</label>
+                            <input type="number" id="assessAge" readonly class="w-full border border-slate-200 rounded-lg p-2.5 bg-slate-100 text-slate-600 font-medium cursor-not-allowed">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Assessment Subject</label>
+                            <input type="text" id="assessSubject" required class="w-full border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-indigo-500 outline-none transition" placeholder="e.g. Spoken English, Math">
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Date</label>
+                            <input type="date" id="assessDate" required class="w-full border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-indigo-500 outline-none transition">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-1">Bangladesh Time</label>
+                                <input type="time" id="assessBdTime" required class="w-full border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-indigo-500 outline-none transition">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-1">Foreign Time</label>
+                                <input type="time" id="assessForeignTime" required class="w-full border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-indigo-500 outline-none transition">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-2">
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Feedback</label>
+                    <textarea id="assessFeedback" rows="3" class="w-full border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-indigo-500 outline-none transition" placeholder="Write feedback here..."></textarea>
+                </div>
+
+                <div class="flex justify-end gap-3 mt-6 pt-5 border-t border-slate-200">
+                    <button type="button" onclick="closeAssessmentModal()" class="px-5 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg font-medium transition">Cancel</button>
+                    <button type="submit" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition shadow-md">Save & Email Coordinator</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let leads = JSON.parse(localStorage.getItem('edtech_leads')) || [];
+        const todayDateStr = new Date().toISOString().split('T')[0];
+        document.getElementById('entryDate').value = todayDateStr;
+        document.getElementById('reportMonth').value = todayDateStr.slice(0, 7);
+
+        // Core App Logic
+        document.getElementById('leadForm').addEventListener('submit', function(e) {
+            e.preventDefault(); 
+            const formId = document.getElementById('leadId').value;
+            const leadData = {
+                id: formId || Date.now().toString(), 
+                date: document.getElementById('entryDate').value,
+                agent: document.getElementById('agentName').value,
+                studentName: document.getElementById('studentName').value,
+                contact: document.getElementById('contactNumber').value,
+                location: document.getElementById('location').value,
+                timeZone: document.getElementById('timeZone').value,
+                age: document.getElementById('age').value,
+                classLevel: document.getElementById('classLevel').value,
+                school: document.getElementById('school').value,
+                interest: document.getElementById('interest').value,
+                course: document.getElementById('course').value,
+                assessmentNo: document.getElementById('assessmentNo').value,
+                admissionNo: document.getElementById('admissionNo').value,
+                action1: document.getElementById('action1').value,
+                action2: document.getElementById('action2').value,
+                action3: document.getElementById('action3').value,
+                timestamp: new Date().toISOString(),
+                assessmentDetails: formId ? (leads.find(l => String(l.id) === String(formId))?.assessmentDetails || null) : null
+            };
+
+            const existingIndex = leads.findIndex(l => String(l.id) === String(leadData.id));
+            if(existingIndex > -1) leads[existingIndex] = leadData; 
+            else leads.unshift(leadData); 
+
+            localStorage.setItem('edtech_leads', JSON.stringify(leads));
+            const currentAgent = leadData.agent; const currentDate = leadData.date;
+            resetForm(); 
+            document.getElementById('agentName').value = currentAgent;
+            document.getElementById('entryDate').value = currentDate;
+            renderTable(); generateReport(); alert("Lead saved successfully!");
+        });
+
+        function clearFilters() {
+            document.getElementById('filterAgent').value = 'All';
+            document.getElementById('filterDate').value = '';
+            renderTable();
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('leadTableBody');
+            const agentFilter = document.getElementById('filterAgent').value;
+            const dateFilter = document.getElementById('filterDate').value;
+            tbody.innerHTML = ''; 
+
+            let filteredLeads = leads;
+            if (agentFilter !== 'All') filteredLeads = filteredLeads.filter(l => l.agent === agentFilter);
+            if (dateFilter) filteredLeads = filteredLeads.filter(l => l.date === dateFilter);
+
+            if (filteredLeads.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" class="p-4 text-center text-slate-500">No matching leads found.</td></tr>'; return;
+            }
+
+            filteredLeads.forEach(lead => {
+                const hasAssData = lead.assessmentDetails && lead.assessmentDetails.date;
+                const badgeColor = hasAssData ? 'bg-indigo-100 text-indigo-800 border border-indigo-200' : 'bg-blue-50 text-blue-700';
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="p-3">${lead.date || '-'}</td>
+                        <td class="p-3 font-medium text-slate-700">${lead.agent || '-'}</td>
+                        <td class="p-3 font-semibold">${lead.studentName || '-'}</td>
+                        <td class="p-3">${lead.contact || '-'}</td>
+                        <td class="p-3">${lead.location || '-'}</td>
+                        <td class="p-3 text-center"><span class="px-3 py-1 ${badgeColor} rounded-full font-medium text-xs">${lead.assessmentNo || '0'}</span></td>
+                        <td class="p-3 text-center"><span class="px-3 py-1 bg-green-100 text-green-800 border border-green-200 rounded-full font-medium text-xs">${lead.admissionNo || '0'}</span></td>
+                        <td class="p-3 text-center">
+                            <button onclick="openAssessmentModal('${lead.id}')" class="text-indigo-600 hover:text-indigo-800 font-bold mr-3 border border-indigo-200 hover:bg-indigo-50 px-2 py-1 rounded transition text-xs">Assess</button>
+                            <button onclick="editLead('${lead.id}')" class="text-blue-600 hover:text-blue-800 font-medium mr-3">Edit</button>
+                            <button onclick="deleteLead('${lead.id}')" class="text-red-600 hover:text-red-800 font-medium">Delete</button>
+                        </td>
+                    </tr>`;
+            });
+        }
+
+        function editLead(id) {
+            const lead = leads.find(l => String(l.id) === String(id)); if(!lead) return;
+            document.getElementById('leadId').value = lead.id || '';
+            document.getElementById('entryDate').value = lead.date || todayDateStr;
+            document.getElementById('agentName').value = lead.agent || '';
+            document.getElementById('studentName').value = lead.studentName || '';
+            document.getElementById('contactNumber').value = lead.contact || '';
+            document.getElementById('location').value = lead.location || '';
+            document.getElementById('timeZone').value = lead.timeZone || '';
+            document.getElementById('age').value = lead.age || '';
+            document.getElementById('classLevel').value = lead.classLevel || '';
+            document.getElementById('school').value = lead.school || '';
+            document.getElementById('interest').value = lead.interest || '';
+            document.getElementById('course').value = lead.course || '';
+            document.getElementById('assessmentNo').value = lead.assessmentNo || '';
+            document.getElementById('admissionNo').value = lead.admissionNo || '';
+            document.getElementById('action1').value = lead.action1 || '';
+            document.getElementById('action2').value = lead.action2 || '';
+            document.getElementById('action3').value = lead.action3 || '';
+            document.getElementById('formTitle').innerText = "Edit Existing Lead";
+            document.getElementById('saveButton').innerText = "Update Lead";
+            document.getElementById('saveButton').classList.add("bg-green-600", "hover:bg-green-700");
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function deleteLead(id) {
+            if(confirm('Are you sure you want to delete this lead?')) {
+                leads = leads.filter(l => String(l.id) !== String(id)); localStorage.setItem('edtech_leads', JSON.stringify(leads));
+                renderTable(); generateReport();
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('leadForm').reset(); document.getElementById('leadId').value = "";
+            document.getElementById('entryDate').value = todayDateStr;
+            document.getElementById('formTitle').innerText = "Enter New Lead";
+            document.getElementById('saveButton').innerText = "Save Lead";
+            document.getElementById('saveButton').classList.remove("bg-green-600", "hover:bg-green-700");
+        }
+
+        // ================= EMAIL JS AND MODAL LOGIC =================
+
+        function openAssessmentModal(id) {
+            const lead = leads.find(l => String(l.id) === String(id)); if(!lead) return;
+            document.getElementById('assessLeadId').value = lead.id;
+            document.getElementById('assessAgentName').value = lead.agent || 'Unknown Agent'; 
+            document.getElementById('assessStudent').value = lead.studentName || '';
+            document.getElementById('assessAge').value = lead.age || ''; 
+
+            const aData = lead.assessmentDetails || {};
+            document.getElementById('assessDate').value = aData.date || '';
+            document.getElementById('assessSubject').value = aData.subject || '';
+            document.getElementById('assessBdTime').value = aData.bdTime || '';
+            document.getElementById('assessForeignTime').value = aData.foreignTime || '';
+            document.getElementById('assessFeedback').value = aData.feedback || '';
+
+            const modal = document.getElementById('assessmentModal');
+            modal.classList.remove('hidden'); modal.classList.add('flex');
+        }
+
+        function closeAssessmentModal() {
+            const modal = document.getElementById('assessmentModal');
+            modal.classList.add('hidden'); modal.classList.remove('flex');
+        }
+
+        document.getElementById('assessmentDetailsForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const id = document.getElementById('assessLeadId').value;
+            const existingIndex = leads.findIndex(l => String(l.id) === String(id));
+            
+            if(existingIndex > -1) {
+                const assessmentData = {
+                    date: document.getElementById('assessDate').value,
+                    subject: document.getElementById('assessSubject').value,
+                    bdTime: document.getElementById('assessBdTime').value,
+                    foreignTime: document.getElementById('assessForeignTime').value,
+                    feedback: document.getElementById('assessFeedback').value
+                };
+
+                leads[existingIndex].assessmentDetails = assessmentData;
+                if(!leads[existingIndex].assessmentNo || Number(leads[existingIndex].assessmentNo) === 0) {
+                     leads[existingIndex].assessmentNo = 1;
+                }
+                localStorage.setItem('edtech_leads', JSON.stringify(leads));
+                renderTable();
+                generateReport();
+
+                document.getElementById('emailLoading').classList.remove('hidden');
+                document.getElementById('emailLoading').classList.add('flex');
+
+                // ================= EmailJS Payload =================
+                const templateParams = {
+                    to_email: "sojibmojaru@gmail.com, rabby40.mojaru@gmail.com",
+                    agent_name: document.getElementById('assessAgentName').value,
+                    student_name: document.getElementById('assessStudent').value,
+                    subject: assessmentData.subject,
+                    date: assessmentData.date,
+                    bd_time: assessmentData.bdTime,
+                    foreign_time: assessmentData.foreignTime,
+                    feedback: assessmentData.feedback
+                };
+
+                // STEP 2: Service ID এবং Template ID বসানো হলো
+                emailjs.send("service_qp13f8c", "template_xbzy9yh", templateParams)
+                .then(function(response) {
+                    document.getElementById('emailLoading').classList.add('hidden');
+                    document.getElementById('emailLoading').classList.remove('flex');
+                    closeAssessmentModal();
+                    alert("Assessment saved and Email sent successfully!");
+                }, function(error) {
+                    document.getElementById('emailLoading').classList.add('hidden');
+                    document.getElementById('emailLoading').classList.remove('flex');
+                    closeAssessmentModal();
+                    alert("Data Saved! But failed to send email. Check EmailJS setup.");
+                    console.log("Email error: ", error);
+                });
+            }
+        });
+
+        // Generate Report and Export CSV
+        function generateReport() {
+            const selectedMonth = document.getElementById('reportMonth').value; 
+            const tbodyOverall = document.getElementById('reportTableBody');
+            const tbodyLocation = document.getElementById('locationReportBody');
+            tbodyOverall.innerHTML = ''; tbodyLocation.innerHTML = '';
+            if(!selectedMonth) return;
+
+            const monthLeads = leads.filter(l => l.date && l.date.startsWith(selectedMonth));
+            if(monthLeads.length === 0) {
+                tbodyOverall.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-500">No data found.</td></tr>`;
+                tbodyLocation.innerHTML = `<tr><td colspan="3" class="p-4 text-center text-slate-500">No data found.</td></tr>`; return;
+            }
+
+            const agentStats = {}; const locationStats = {}; 
+            monthLeads.forEach(lead => {
+                const ag = lead.agent; const assessCount = Number(lead.assessmentNo) || 0; const adminCount = Number(lead.admissionNo) || 0;
+                let loc = (lead.location || 'Unknown').trim(); if(loc === '') loc = 'Unknown';
+
+                if(!agentStats[ag]) agentStats[ag] = { leads: 0, assess: 0, admin: 0 };
+                agentStats[ag].leads += 1; agentStats[ag].assess += assessCount; agentStats[ag].admin += adminCount;
+
+                if(!locationStats[loc]) locationStats[loc] = { leads: 0, assess: 0 };
+                locationStats[loc].leads += 1; locationStats[loc].assess += assessCount;
+            });
+
+            Object.keys(agentStats).sort().forEach(ag => {
+                const st = agentStats[ag];
+                tbodyOverall.innerHTML += `<tr><td class="p-3 font-semibold text-blue-900">${ag}</td><td class="p-3 text-center font-medium">${st.leads}</td><td class="p-3 text-center"><span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full font-bold">${st.assess}</span></td><td class="p-3 text-center"><span class="px-3 py-1 bg-green-100 text-green-800 rounded-full font-bold">${st.admin}</span></td></tr>`;
+            });
+
+            Object.keys(locationStats).sort().forEach(loc => {
+                const st = locationStats[loc];
+                tbodyLocation.innerHTML += `<tr><td class="p-3 font-semibold text-blue-900">${loc}</td><td class="p-3 text-center font-medium">${st.leads}</td><td class="p-3 text-center"><span class="px-3 py-1 bg-indigo-100 text-indigo-800 rounded-full font-bold text-sm">${st.assess}</span></td></tr>`;
+            });
+        }
+
+        function exportToCSV() {
+            if(leads.length === 0) return alert("No data to export!");
+            const headers = ['Date', 'Agent', 'Student Name', 'Contact', 'Location', 'Assess No', 'Admin No', 'Assess Date', 'Assess Subject', 'Bangladesh Time', 'Foreign Time', 'Feedback'];
+            let csvContent = headers.join(',') + '\n';
+            leads.forEach(l => {
+                const a = l.assessmentDetails || {};
+                const row = [l.date, l.agent, l.studentName, l.contact, l.location, l.assessmentNo, l.admissionNo, a.date || '', a.subject || '', a.bdTime || '', a.foreignTime || '', a.feedback || ''].map(f => `"${(f || '').toString().replace(/"/g, '""')}"`);
+                csvContent += row.join(',') + '\n';
+            });
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = `Leads_${todayDateStr}.csv`;
+            document.body.appendChild(link); link.click(); document.body.removeChild(link);
+        }
+
+        renderTable(); generateReport();
+    </script>
+</body>
+</html>
